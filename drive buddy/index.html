@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Buddy | Girl Rules Screening</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS VARIABLES (COLORS & THEME) */
+        :root {
+            --bg-dark: #121212; 
+            --card-bg: #1e1e1e; 
+            --theme-color: #ec4899; 
+            --text-light: #ffffff;
+            --text-muted: #a1a1aa;
+            --warning-bg: #451a03;
+            --warning-border: #ca8a04;
+            --border-color: #333333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Kanit', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-light); display: flex; justify-content: center; }
+
+        .app-container {
+            width: 100%; max-width: 600px; min-height: 100vh; background-color: var(--bg-dark);
+            border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color);
+            display: flex; flex-direction: column;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+        .post-card { transition: transform 0.2s ease, box-shadow 0.2s ease; background-color: var(--card-bg); padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--border-color); }
+        .post-card:hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(236, 72, 153, 0.2); }
+
+        /* HEADER & NAVIGATION */
+        header { background-color: var(--card-bg); padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+        .header-text h1 { font-size: 1.2rem; color: var(--theme-color); }
+        .header-text p { font-size: 0.8rem; color: var(--text-muted); }
+
+        .lang-btn { background-color: transparent; color: var(--text-light); border: 1px solid var(--border-color); padding: 5px 10px; border-radius: 20px; cursor: pointer; transition: all 0.3s; }
+        .lang-btn:hover { border-color: var(--theme-color); color: var(--theme-color); }
+
+        .nav-tabs { display: flex; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); }
+        .tab-btn { flex: 1; padding: 15px 0; background: none; border: none; color: var(--text-muted); font-size: 1rem; font-weight: 600; cursor: pointer; transition: color 0.3s; }
+        .tab-btn.active { color: var(--theme-color); border-bottom: 3px solid var(--theme-color); }
+
+        /* PAGES */
+        .page { display: none; padding: 20px; }
+        .page.active { display: block; }
+
+        .input-box { width: 100%; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-light); padding: 12px; border-radius: 8px; margin-bottom: 10px; transition: border 0.3s; }
+        .input-box:focus { outline: none; border-color: var(--theme-color); }
+
+        .btn-primary { width: 100%; background-color: var(--theme-color); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.3s, transform 0.1s; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .action-row { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-outline { flex: 1; background: transparent; border: 1px solid var(--border-color); color: var(--text-light); padding: 8px; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+        .btn-outline:hover { background-color: rgba(236, 72, 153, 0.1); border-color: var(--theme-color); color: var(--theme-color); }
+
+        .comments-section { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+        .comment { background-color: var(--bg-dark); padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; border-left: 3px solid var(--theme-color); }
+
+        /* INBOX / CHAT BOX */
+        .warning-banner { background-color: var(--warning-bg); border: 1px solid var(--warning-border); color: #fde047; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5; }
+        .chat-box { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; height: 400px; }
+        .chat-header { background-color: var(--border-color); padding: 10px 15px; font-weight: bold; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .bubble { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 0.9rem; }
+        .bubble.left { background-color: var(--bg-dark); align-self: flex-start; border-bottom-left-radius: 0; }
+        .bubble.right { background-color: var(--theme-color); align-self: flex-end; border-bottom-right-radius: 0; }
+        .chat-input-area { display: flex; padding: 10px; background-color: var(--bg-dark); border-top: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header>
+            <div class="header-text">
+                <h1 data-en="Girl Rules: Event Buddy" data-th="Girl Rules: หาเพื่อนกลับบ้าน">Girl Rules: Event Buddy</h1>
+                <p data-en="Ep. 1 Screening 🍿 No Login Needed" data-th="รอบฉาย Ep.1 🍿 ไม่ต้องล็อกอิน">Ep. 1 Screening 🍿 No Login Needed</p>
+            </div>
+            <button class="lang-btn" onclick="toggleLanguage()">EN / TH</button>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" id="tab-main" onclick="openPage('main-page', 'tab-main')" data-en="Location Feed" data-th="โพสต์หาเพื่อน">Location Feed</button>
+            <button class="tab-btn" id="tab-inbox" onclick="openPage('inbox-page', 'tab-inbox')" data-en="Inbox & Chats" data-th="แชทส่วนตัว">Inbox & Chats</button>
+        </div>
+
+        <!-- MAIN PAGE -->
+        <div id="main-page" class="page active animate-fade">
+            <div class="post-card">
+                <h3 style="margin-bottom:10px; color:var(--theme-color);" data-en="Find a buddy home!" data-th="หาเพื่อนกลับบ้านด้วยกัน!">Find a buddy home!</h3>
+                <input type="text" id="input-location" class="input-box" data-placeholder-en="📍 Where are you? (e.g. Cinema 3)" data-placeholder-th="📍 คุณอยู่ตรงไหน? (เช่น โรงหนัง 3)" placeholder="📍 Where are you? (e.g. Cinema 3)">
+                <input type="text" id="input-destination" class="input-box" data-placeholder-en="🏠 Going to? (e.g. Siam BTS)" data-placeholder-th="🏠 จะไปไหน? (เช่น BTS สยาม)" placeholder="🏠 Going to? (e.g. Siam BTS)">
+                <button class="btn-primary" onclick="createNewPost()" data-en="Post Location" data-th="โพสต์ตำแหน่ง">Post Location</button>
+            </div>
+
+            <!-- Posts will be generated here by Javascript -->
+            <div id="feed-container"></div>
+        </div>
+
+        <!-- INBOX PAGE -->
+        <div id="inbox-page" class="page">
+            <div class="warning-banner animate-fade">
+                <strong>⚠️ <span data-en="Safety Warning" data-th="คำเตือนด้านความปลอดภัย">Safety Warning</span></strong><br>
+                <span data-en="Because no login is required, it is NOT safe to share phone numbers or home addresses here. Please share your X (Twitter) usernames, follow each other, and chat there instead!" data-th="เนื่องจากไม่ต้องล็อกอิน ไม่ปลอดภัยที่จะแชร์เบอร์โทรหรือที่อยู่ส่วนตัวที่นี่! แนะนำให้แลกเปลี่ยนชื่อผู้ใช้ X (Twitter) กดติดตามแล้วคุยกันในนั้นแทนครับ!">
+                    Because no login is required, it is NOT safe to share phone numbers or home addresses here. Please share your X (Twitter) usernames, follow each other, and chat there instead!
+                </span>
+            </div>
+
+            <div class="chat-box animate-fade">
+                <div class="chat-header">Chat with Guest #1092</div>
+                <!-- Chat messages generated here by Javascript -->
+                <div class="chat-messages" id="chat-messages-container"></div>
+                
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" class="input-box" style="margin:0; border-radius: 8px 0 0 8px;" placeholder="Type a message...">
+                    <button class="btn-primary" onclick="sendMessage()" style="width:auto; border-radius: 0 8px 8px 0;">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. DATABASE SETUP (Safe for Vercel)
+        // ==========================================
+        
+        let savedPosts = [];
+        let savedChats =[
+            { sender: 'left', text: "Hey! Are you still looking for someone to share a cab?" },
+            { sender: 'right', text: "Yes! I am standing near the exit." }
+        ];
+
+        // TRY-CATCH WRAPPER: Prevents Vercel/Browser security policies from crashing the app
+        try {
+            let localPosts = localStorage.getItem('buddy_posts');
+            if (localPosts) savedPosts = JSON.parse(localPosts);
+            
+            let localChats = localStorage.getItem('buddy_chats');
+            if (localChats) savedChats = JSON.parse(localChats);
+        } catch (e) {
+            console.warn("Storage blocked by browser/Vercel. Running in memory mode.");
+        }
+
+        let currentLang = 'en';
+
+        // Wait for HTML to fully load before running JS
+        document.addEventListener("DOMContentLoaded", function() {
+            renderPosts();
+            renderChats();
+        });
+
+        // Safe saving function
+        function safeSave(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.warn("Could not save to localStorage.");
+            }
+        }
+
+        // ==========================================
+        // 2. POSTS & COMMENTS LOGIC
+        // ==========================================
+
+        function createNewPost() {
+            let userLocation = document.getElementById("input-location").value;
+            let userDestination = document.getElementById("input-destination").value;
+
+            if (userLocation === "" || userDestination === "") {
+                alert("Please fill in both fields!");
+                return; 
+            }
+
+            let newPost = {
+                id: Date.now().toString(), // Safe ID formatting
+                author: "Guest #" + (Math.floor(Math.random() * 9000) + 1000),
+                location: userLocation,
+                destination: userDestination,
+                comments:[]
+            };
+
+            savedPosts.unshift(newPost);
+            safeSave('buddy_posts', savedPosts);
+
+            document.getElementById("input-location").value = "";
+            document.getElementById("input-destination").value = "";
+            renderPosts();
+        }
+
+        function addComment(postId) {
+            let commentInput = document.getElementById("comment-input-" + postId);
+            let commentText = commentInput.value;
+
+            if (commentText === "") return;
+
+            let post = savedPosts.find(p => p.id === postId);
+            if (!post) return;
+            
+            post.comments.push({
+                author: "Guest #" + (Math.floor(Math.random() * 9000) + 1000),
+                text: commentText
+            });
+
+            safeSave('buddy_posts', savedPosts);
+            renderPosts();
+            
+            // Re-open comments
+            let section = document.getElementById('comment-sec-' + postId);
+            if(section) section.style.display = 'block';
+        }
+
+        function renderPosts() {
+            let container = document.getElementById("feed-container");
+            container.innerHTML = ""; 
+
+            savedPosts.forEach(post => {
+                let commentsHTML = "";
+                post.comments.forEach(comment => {
+                    commentsHTML += `<div class="comment"><strong>${comment.author}:</strong> ${comment.text}</div>`;
+                });
+
+                let postHTML = `
+                    <div class="post-card animate-fade">
+                        <p style="color:var(--text-muted); font-size:0.8rem;">${post.author} • Just now</p>
+                        <h3 style="margin: 10px 0;">📍 ${post.location} ➔ 🏠 ${post.destination}</h3>
+                        
+                        <div class="action-row">
+                            <button class="btn-outline" onclick="toggleComments('comment-sec-${post.id}')" data-en="💬 Comments (${post.comments.length})" data-th="💬 คอมเมนต์ (${post.comments.length})">💬 Comments (${post.comments.length})</button>
+                            <button class="btn-outline" onclick="openPage('inbox-page', 'tab-inbox')" data-en="✉️ Inbox" data-th="✉️ ทักแชท">✉️ Inbox</button>
+                        </div>
+
+                        <div id="comment-sec-${post.id}" class="comments-section">
+                            ${commentsHTML}
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <input type="text" id="comment-input-${post.id}" class="input-box" style="margin:0;" placeholder="Write a comment...">
+                                <button class="btn-primary" style="width:auto;" onclick="addComment('${post.id}')">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += postHTML;
+            });
+
+            updateLanguageElements();
+        }
+
+        // ==========================================
+        // 3. CHAT LOGIC
+        // ==========================================
+
+        function sendMessage() {
+            let chatInput = document.getElementById("chat-input");
+            let text = chatInput.value;
+
+            if(text === "") return;
+
+            savedChats.push({ sender: 'right', text: text });
+            safeSave('buddy_chats', savedChats);
+
+            chatInput.value = "";
+            renderChats();
+        }
+
+        function renderChats() {
+            let container = document.getElementById("chat-messages-container");
+            container.innerHTML = ""; 
+
+            savedChats.forEach(chat => {
+                container.innerHTML += `<div class="bubble ${chat.sender}">${chat.text}</div>`;
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ==========================================
+        // 4. NAVIGATION & VISUAL LOGIC
+        // ==========================================
+
+        function openPage(pageId, tabId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function toggleComments(commentId) {
+            let section = document.getElementById(commentId);
+            if (section) section.style.display = (section.style.display === "block") ? "none" : "block";
+        }
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'en') ? 'th' : 'en';
+            updateLanguageElements();
+        }
+
+        function updateLanguageElements() {
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = el.getAttribute('data-' + currentLang);
+            });
+            document.querySelectorAll('[data-placeholder-en]').forEach(input => {
+                input.placeholder = input.getAttribute('data-placeholder-' + currentLang);
+            });
+        }
+    </script>
+</body>
+</html>
